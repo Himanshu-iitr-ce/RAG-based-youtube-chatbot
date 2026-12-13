@@ -8,10 +8,6 @@ from langchain_core.prompts import PromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from youtube_transcript_api import YouTubeTranscriptApi
-from youtube_transcript_api._errors import (
-    NoTranscriptFound,
-    YouTubeTranscriptApiException,
-)
 
 load_dotenv()
 
@@ -33,7 +29,7 @@ def translate_to_english(full_transcript: str) -> str:
     return " ".join(transcript_chunks)
 
 
-def fetch_from_supadata(vid_id: str) -> str:
+def get_transcript(vid_id: str) -> str:
     api_key = st.secrets.get("SUPADATA_API_KEY") or os.getenv("SUPADATA_API_KEY")
     if not api_key:
         raise ValueError("SUPADATA_API_KEY is missing from Streamlit Secrets and .env")
@@ -83,24 +79,3 @@ def fetch_from_supadata(vid_id: str) -> str:
         return translate_to_english(full_transcript)
 
     return full_transcript
-
-
-def get_transcript(vid_id: str) -> str:
-    try:
-        transcript_list = fetcher.list(vid_id)
-        try:
-            selected_transcript = transcript_list.find_transcript(
-                language_codes=["en", "en-US", "en-GB"]
-            ).fetch()
-            return " ".join(snippet.text for snippet in selected_transcript)
-        except NoTranscriptFound:
-            selected_transcript = next(iter(transcript_list), None)
-            if selected_transcript is None:
-                return "No transcript available for this video."
-
-            fetched_transcript = selected_transcript.fetch()
-            full_transcript = " ".join(snippet.text for snippet in fetched_transcript)
-            return translate_to_english(full_transcript)
-
-    except YouTubeTranscriptApiException:
-        return fetch_from_supadata(vid_id)
