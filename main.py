@@ -49,7 +49,7 @@ def get_results(query,vid_id):
     )
 
     prompt = PromptTemplate(
-        template="You are a helpful assistant. Answer the following question in 8 lines or more using the context provided. If asked for summary or a query related to summary , summarize the documents based on the context available to you. Say I dont know only if the context is empty or the context is unrelated.And You don't have to add Based on the provided context in the response. \n context :{context_text}  \n question :{query}",
+        template="You are a helpful assistant. Answer the following question in 3 lines or more using the context provided. If asked for summary or a query related to summary , summarize the documents based on the context available to you. Say I dont know only if the context is empty or the context is unrelated.And You don't have to add Based on the provided context in the response. \n context :{context_text}  \n question :{query}",
         input_variables=['context_text','query']
     )
 
